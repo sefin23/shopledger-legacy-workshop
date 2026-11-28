@@ -1,5 +1,4 @@
-# **ShopLedger**
-*GeeksforGeeks × OpenAI Build with Codex Workshop*
+# **ShopLedger** *(GeeksforGeeks × OpenAI Build with Codex Workshop)*
 
 ShopLedger is a simple retail and wholesale billing, Khata credit, and GST invoice web app. 
 
