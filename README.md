@@ -8,7 +8,7 @@ This repository is from the **GeeksforGeeks × OpenAI Build with Codex** worksho
 - **Checkout & Khata Credit:** Supports cash sales and customer credit (Khata) accounts, along with coupon discounts (`SAVE10`, `WELCOME`, `FLAT50`) and live tax calculations.
 - **Invoices & GST Audit:** Keeps a history of orders, generates printable GST tax invoices, and includes an audit view that checks whether printed invoices match the actual ledger records.
 
-Bug Fix: Invoice & GST Reconciliation Mismatch 
+##Bug Fix: Invoice & GST Reconciliation Mismatch 
 
 The Issue: Printed tax invoices did not match actual checkout billing, causing 7 out of 8 past orders to fail GST reconciliation. Instead of matching order billing rules, the invoice generator defaulted to a flat 18% GST (ignoring item-level HSN tax rates) and skipped coupon constraints such as proportional discounting and maxDiscount caps (e.g., the ₹150 cap on SAVE10).
 
