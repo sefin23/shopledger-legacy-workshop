@@ -8,12 +8,13 @@ This repository is from the **GeeksforGeeks × OpenAI Build with Codex** worksho
 - **Checkout & Khata Credit:** Supports cash sales and customer credit (Khata) accounts, along with coupon discounts (`SAVE10`, `WELCOME`, `FLAT50`) and live tax calculations.
 - **Invoices & GST Audit:** Keeps a history of orders, generates printable GST tax invoices, and includes an audit view that checks whether printed invoices match the actual ledger records.
 
-## The Bug Fix (Ticket #1)
-- **The Issue:** Printed tax invoices didn't match what customers were actually billed at checkout. The invoice generator was defaulting to a flat 18% GST instead of using item-level HSN tax rates, and it ignored coupon discount caps (such as the ₹150 cap on `SAVE10`). Because of this, 7 out of 8 past orders failed GST reconciliation.
-- **The Fix:** Added characterization and unit tests in `test/invoice.test.js` using in-memory test data so `data/db.json` stays untouched. Updated `lib/invoice.js` to reuse the core checkout pricing logic so coupon caps, CGST, SGST, and final invoice totals match across the whole app.
+Bug Fix: Invoice & GST Reconciliation Mismatch 
 
-Fixed the invoice vs. billed totals/GST mismatch:
-- Invoice GST now uses the same HSN-based tax calculation as order billing, instead of defaulting to 18%.
-- Invoice discounts now follow the same coupon rules as billing, including proportional discounting and maxDiscount.
-- The invoice shows separate CGST and SGST amounts that add up to the billed GST.
-- GST reconciliation now reports matching invoice and ledger totals for these cases.
+The Issue: Printed tax invoices did not match actual checkout billing, causing 7 out of 8 past orders to fail GST reconciliation. Instead of matching order billing rules, the invoice generator defaulted to a flat 18% GST (ignoring item-level HSN tax rates) and skipped coupon constraints such as proportional discounting and maxDiscount caps (e.g., the ₹150 cap on SAVE10).
+
+The Fix:
+Shared Billing Logic: Refactored lib/invoice.js to reuse the core checkout pricing engine so invoice totals match billed amounts across the app.
+Accurate GST & HSN Breakdown: Replaced the flat 18% fallback with item-level HSN tax calculations and updated invoices to display itemized CGST and SGST amounts that sum accurately to the billed GST.
+Coupon Rule Enforcement: Applied checkout coupon logic—including proportional discounting and maxDiscount caps—directly to invoice generation.
+Isolated Testing: Added characterization and unit tests in test/invoice.test.js using in-memory test data, keeping data/db.json untouched.
+Result: Generated invoices and ledger totals now match across all GST reconciliation checks.
