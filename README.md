@@ -1,21 +1,30 @@
-# ShopLedger (GeeksforGeeks × OpenAI Build with Codex Workshop)
-ShopLedger is a simple wholesale and retail Point of Sale (POS), Khata credit ledger, and GST invoicing web app. 
+# **ShopLedger**
+*GeeksforGeeks × OpenAI Build with Codex Workshop*
 
-This repository is from the **GeeksforGeeks × OpenAI Build with Codex** workshop . The goal was to step into an undocumented legacy project, figure out how the pieces connect, write unit tests to lock down existing behavior, and safely fix a real billing bug without breaking store data.
+ShopLedger is a simple retail and wholesale billing, Khata credit, and GST invoice web app. 
 
-## What It Does
-- **POS & Inventory Tracking:** Handles a 12-item product catalog across four categories (Staples & Grains, Oils & Spices, Dairy & Ghee, and Beverages & Packaged). It tracks both physical and reserved stock and applies HSN-based GST slabs (5%, 12%, and 18%).
-- **Checkout & Khata Credit:** Supports cash sales and customer credit (Khata) accounts, along with coupon discounts (`SAVE10`, `WELCOME`, `FLAT50`) and live tax calculations.
-- **Invoices & GST Audit:** Keeps a history of orders, generates printable GST tax invoices, and includes an audit view that checks whether printed invoices match the actual ledger records.
+In this workshop, I worked on an existing project. Using prompts in OpenAI Codex, I explored how the files worked, added tests to protect existing data, and fixed a billing mismatch bug.
 
-## **Bug Fix: Invoice & GST Reconciliation Mismatch**
+---
 
-**The Issue:** Printed tax invoices did not match actual checkout billing, causing **7 out of 8 past orders** to fail GST reconciliation. Instead of matching order billing rules, the invoice generator defaulted to a flat 18% GST (ignoring item-level HSN tax rates) and skipped coupon constraints such as proportional discounting and `maxDiscount` caps (e.g., the ₹150 cap on `SAVE10`).
+## **What It Does**
+
+* **POS & Stock:** Manages 12 items across 4 categories (*Staples & Grains*, *Oils & Spices*, *Dairy & Ghee*, and *Beverages & Packaged*), tracks stock, and applies HSN-based GST rates (5%, 12%, and 18%).
+* **Checkout & Khata Credit:** Supports cash sales and customer credit (*Khata*) accounts, along with coupon discounts (`SAVE10`, `WELCOME`, `FLAT50`) and tax calculation.
+* **Invoices & GST Check:** Saves order history, generates printable GST invoices, and checks whether printed invoices match the store ledger.
+
+---
+
+## **Bug Fix: Invoice & GST Mismatch**
+
+**The Problem:**
+Printed invoices did not match what customers were actually billed at checkout, causing **7 out of 8 past orders** to fail the GST check. The invoice generator was applying a flat **18% GST** instead of item-wise HSN tax rates, and it ignored coupon discount limits (like the **₹150 cap** on `SAVE10`).
 
 **The Fix:**
-* **Shared Billing Logic:** Refactored `lib/invoice.js` to reuse the core checkout pricing engine so invoice totals match billed amounts across the app.
-* **Accurate GST & HSN Breakdown:** Replaced the flat 18% fallback with item-level HSN tax calculations and updated invoices to display itemized CGST and SGST amounts that sum accurately to the billed GST.
-* **Coupon Rule Enforcement:** Applied checkout coupon logic—including proportional discounting and `maxDiscount` caps—directly to invoice generation.
-* **Isolated Testing:** Added characterization and unit tests in `test/invoice.test.js` using in-memory test data, keeping `data/db.json` untouched.
+* Added tests in `test/invoice.test.js` using temporary test data so the main database (`data/db.json`) stays untouched.
+* Updated `lib/invoice.js` to use the same pricing rules as checkout instead of calculating separately.
+* Fixed invoice GST to use item-wise HSN tax rates and show separate **CGST** and **SGST** amounts that add up properly.
+* Applied the same checkout coupon rules and maximum discount caps to invoices.
 
-**Result:** Generated invoices and ledger totals now match across all GST reconciliation checks.
+**Result:**
+Printed invoices and store ledger totals now match in all GST checks.
